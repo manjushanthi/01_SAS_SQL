@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-10T07:03:26.415669Z",
+  "_captured_run_id": "r_1b795d93da4543028ad5a2ad57f071de",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set TEST.X_CIC_CATEGORY has 5 observations and 4 variables.",
+    "NOTE: The data set WORK.SF_FORECAST_ENGINE has 13 observations and 19 variables.",
+    "NOTE: Table WORK.SF_FORECAST_GRP created, with 5 rows and 27 columns.",
+    "NOTE: The data set WORK.SF_FORECAST_GRP_FIN has 5 observations and 28 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-10T07:03:23.946249Z",
+  "_captured_run_id": "r_3dfc53106fce4bd59729f1256186b27a",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set TEST.X_BLKRK_ACCT has 5 observations and 18 variables.",
+    "NOTE: The data set TEST.X_BLKRK_ACCT_FXFWD has 2 observations and 17 variables.",
+    "NOTE: Table WORK.SAS_TEMP1 created, with 4 rows and 9 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

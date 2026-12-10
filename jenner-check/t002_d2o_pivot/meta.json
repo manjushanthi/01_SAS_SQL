@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_d2o_pivot",
+  "source_file": "04_QRTs/01_Quarterly/04.05-S0801_Derivatives_Open/04_05_01-S0801_D2O_IM&T_VERSION_OLDRULES_PIVOT.sas",
+  "source_blob_sha": "c73ca550ff0e4c191c0186f934d72b6d65c90a53",
+  "source_commit": "9b6b39992c06630c20dc50bc8d1334444568b3b7",
+  "notes": "D2O old-rules pivot (PROC SUMMARY/SORT/TRANSPOSE/PRINT); script unmodified; the FINAL input table is 11 inline sample rows in autoexec.sas"
+}

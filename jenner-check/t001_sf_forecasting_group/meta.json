@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_sf_forecasting_group",
+  "source_file": "03_Standard_Formula/07_01_SF_Forecasting_Group.sas",
+  "source_blob_sha": "0ec89c5b2d499ae76137947ca0205a756c111e44",
+  "source_commit": "9b6b39992c06630c20dc50bc8d1334444568b3b7",
+  "notes": "Group forecasting CIC summary (PROC SQL, DATA, MEANS, DATASETS); script unmodified; SF_FORECAST_ENGINE and X_CIC_CATEGORY replaced by 13/5 inline sample rows in autoexec.sas"
+}
