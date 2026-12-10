@@ -1,0 +1,14 @@
+                                               Pivot Data for Derivatives             1
+
+                                   DERIV_
+                           Obs    CATEGORY    COUNT        EUR           GBP          USD
+
+                            1                   2      1345001.25           .             .
+                            2                   4             .      1142000.70           .
+                            3                   5             .             .      1343000.9
+                            4     Forwards      1             .       215000.35     640000.0
+                            5     Futures       1        95000.75      41000.00     120000.0
+                            6     Options       1             .        56000.10      78000.9
+                            7     Swaps         1      1250000.50     830000.25           .
+                            8     Swaps         2             .             .       505000.0
+

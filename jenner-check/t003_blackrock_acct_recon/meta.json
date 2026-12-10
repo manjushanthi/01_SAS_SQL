@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_blackrock_acct_recon",
+  "source_file": "01_Reconcilliations/01_01-01_PAM-SDW_SQL.sas",
+  "source_blob_sha": "d0db285f8ce9d63498f5acc158b700cdc5d65d4f",
+  "source_commit": "9b6b39992c06630c20dc50bc8d1334444568b3b7",
+  "notes": "BlackRock account summary query (PROC SQL, UNION ALL); script unmodified; TEST.X_BLKRK_ACCT and X_BLKRK_ACCT_FXFWD replaced by small inline sample tables in autoexec.sas"
+}

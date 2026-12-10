@@ -1,0 +1,149 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample rows standing in for the BlackRock account extracts */
+5          libname test '.';
+NOTE: Library TEST assigned path=..
+6
+7          data test.X_BLKRK_ACCT;
+8            length TICKER $8 BRSID $10 ISIN $12 ACC_SECURITY_DESC_LINE_1-ACC_SECURITY_DESC_LINE_3 $30 ACC_GL_GROUP_DESC $30 ACC_CURRENCY $3;
+9            format VALID_TO_DTTM datetime20.;
+10           infile datalines dsd;
+11           input TICKER $ BRSID $ ISIN $ FINANCIAL_INSTRUMENT_RK PHYSICAL_ASSET_RK
+12                 ACC_SECURITY_DESC_LINE_1 $ ACC_SECURITY_DESC_LINE_2 $ ACC_SECURITY_DESC_LINE_3 $
+13                 ACC_GL_GROUP_DESC $ ACC_UNITS ACC_PRICE ACC_END_ACCRUED ACC_ACTUAL_BV ACC_MARKET_VALUE
+14                 ACC_CURRENCY $ ACC_COST ACC_OFV;
+15           VALID_TO_DTTM = '31DEC9999:00:00:00'dt;
+16           if _N_ = 5 then VALID_TO_DTTM = '30JUN2020:00:00:00'dt;
+17         datalines;
+23         ;
+24         run;
+
+NOTE: The data set TEST.X_BLKRK_ACCT has 5 observations and 18 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+25
+26         data test.X_BLKRK_ACCT_FXFWD;
+27           length TICKER $8 BRSID $10 ISIN $12 ACC_SECURITY_DESC_LINE_1-ACC_SECURITY_DESC_LINE_3 $30 ACC_GL_GROUP_DESC $30 ACC_CURRENCY $3;
+28           format VALID_TO_DTTM datetime20.;
+29           infile datalines dsd;
+30           input TICKER $ BRSID $ ISIN $ FINANCIAL_INSTRUMENT_RK
+31                 ACC_SECURITY_DESC_LINE_1 $ ACC_SECURITY_DESC_LINE_2 $ ACC_SECURITY_DESC_LINE_3 $
+32                 ACC_GL_GROUP_DESC $ ACC_UNITS ACC_PRICE ACC_END_ACCRUED ACC_ACTUAL_BV ACC_MARKET_VALUE
+33                 ACC_CURRENCY $ ACC_COST ACC_OFV;
+34           VALID_TO_DTTM = '31DEC9999:00:00:00'dt;
+35         datalines;
+38         ;
+39         run;
+
+NOTE: The data set TEST.X_BLKRK_ACCT_FXFWD has 2 observations and 17 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+40
+41
+42         PROC SQL;
+43
+44         /*Create Temp work table*/
+45         CREATE TABLE WORK.SAS_TEMP1 AS
+46
+47         	/* Summary of all the data from the UNION ALL Sub Query */
+48         	SELECT
+49
+50         		ACC_GL_GROUP_DESC ,
+51         		CASE
+52         			WHEN ACC_GL_GROUP_DESC IN ('INTEREST RATE SWAPS','SWAPS','INTEREST RATE SWAPS CCS')
+53         				THEN COUNT(ACC_GL_GROUP_DESC)*2
+54         			ELSE
+55         				COUNT(ACC_GL_GROUP_DESC)
+56         		END AS CNT,
+57         		PUT(SUM(ACC_UNITS),16.4) AS ACC_UNITS,
+58         		PUT(SUM(ACC_PRICE),16.4) AS ACC_PRICE,
+59         		PUT(SUM(ACC_END_ACCRUED),16.4) AS ACC_END_ACCRUED ,
+60         		PUT(SUM(ACC_ACTUAL_BV),16.4) AS ACC_ACTUAL_BV,
+61         		PUT(SUM(ACC_MARKET_VALUE),16.4) AS ACC_MARKET_VALUE ,
+62         		PUT(SUM(ACC_COST),16.4) AS ACC_COST,
+63         		PUT(SUM(ACC_OFV),16.4) AS ACC_OFV
+64
+65         	FROM
+66
+67         		(
+68         			/* Get all the Data excluding FX FWRDS */
+69         			SELECT
+70         				TICKER,
+71         				BRSID,
+72         				ISIN,
+73         				FINANCIAL_INSTRUMENT_RK,
+74         				PHYSICAL_ASSET_RK,
+75         				ACC_SECURITY_DESC_LINE_1,
+76         				ACC_SECURITY_DESC_LINE_2,
+77         				ACC_SECURITY_DESC_LINE_3,
+78         				ACC_GL_GROUP_DESC,
+79         				ACC_UNITS,
+80         				ACC_PRICE,
+81         				ACC_END_ACCRUED,
+82         				ACC_ACTUAL_BV,
+83         				ACC_MARKET_VALUE,
+84         				ACC_CURRENCY,
+85         				ACC_COST,
+86         				ACC_OFV
+87
+88         			FROM
+89         				test.X_BLKRK_ACCT
+90
+91         			WHERE
+92         			  PUT(DATEPART(VALID_TO_DTTM),DATE9.) = '31DEC9999'
+93         				/*Extract the High End dates alone*/
+94
+95
+96         			UNION ALL
+97
+98         			/* Get the FX FWRDS */
+99         			SELECT
+100        				TICKER,
+101        				BRSID,
+102        				ISIN,
+103        				FINANCIAL_INSTRUMENT_RK,
+104        				0 AS PHYSICAL_ASSET_RK,
+105        				ACC_SECURITY_DESC_LINE_1,
+106        				ACC_SECURITY_DESC_LINE_2,
+107        				ACC_SECURITY_DESC_LINE_3,
+108        				ACC_GL_GROUP_DESC,
+109        				ACC_UNITS,
+110        				ACC_PRICE,
+111        				ACC_END_ACCRUED,
+112        				ACC_ACTUAL_BV,
+113        				ACC_MARKET_VALUE,
+114        				ACC_CURRENCY,
+115        				ACC_COST,
+116        				ACC_OFV
+117
+118        			FROM
+119        				test.X_BLKRK_ACCT_FXFWD
+120
+121        			WHERE
+122        			  PUT(DATEPART(VALID_TO_DTTM),DATE9.) = '31DEC9999'
+123        				/*Extract the High End dates alone*/
+124
+125
+126        		) ACC
+127
+128        	GROUP BY
+129        		ACC_GL_GROUP_DESC
+130
+131        	ORDER BY
+132        		1   ;
+133
+134        	QUIT;
+NOTE: Table WORK.SAS_TEMP1 created, with 4 rows and 9 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.04 seconds
+      
+

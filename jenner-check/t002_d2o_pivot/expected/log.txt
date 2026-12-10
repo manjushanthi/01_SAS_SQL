@@ -1,0 +1,93 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample rows standing in for the D2O old-rules final table */
+5          data work.S0801_D2o_IMT_OLDRULES_FINAL;
+6            length INT10 $30 INT17 $20;
+7            infile datalines dsd;
+8            input INT10 $ INT17 $ C0240FIN;
+9          datalines;
+21         ;
+22         run;
+
+NOTE: The data set WORK.S0801_D2O_IMT_OLDRULES_FINAL has 11 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+23
+24
+25         /*Summarise before Pivot*/
+26         PROC SUMMARY DATA=WORK.S0801_D2o_IMT_OLDRULES_FINAL NOPRINT;
+27         VAR C0240FIN ;
+28         CLASS  INT10 INT17;
+29         OUTPUT OUT=WORK.S0801_D2o_IMT_OLDRULES_SUM SUM=;
+30         RUN;
+NOTE: The data set WORK.S0801_D2O_IMT_OLDRULES_SUM has 18 observations and 5 variables.
+NOTE: PROCEDURE SUMMARY used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+31
+32         /*SORT BEFORE THE PIVOT*/
+33         PROC SORT DATA=WORK.S0801_D2o_IMT_OLDRULES_SUM (WHERE=(_TYPE_=1 OR _TYPE_=3 ));
+34         BY INT10;
+35         RUN;
+NOTE: There were 13 observations read from the data set WORK.S0801_D2O_IMT_OLDRULES_SUM.
+      WHERE _TYPE_ in (1, 3);
+NOTE: The data set WORK.S0801_D2O_IMT_OLDRULES_SUM has 13 observations and 5 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+36
+37
+38         /*PROCEDURE TO PIVOT*/
+39         PROC TRANSPOSE DATA=WORK.S0801_D2o_IMT_OLDRULES_SUM OUT=WORK.S0801_D2o_IMT_OLDRULES_PIVOT(DROP=_LABEL_ _NAME_ RENAME=(INT10=DERIV_CATEGORY _FREQ_=COUNT) )   ;
+40
+41         /*Y - AXIS*/
+42         BY INT10 _FREQ_;
+43
+44
+45         /*PIVOT MONETARY COLUMN*/
+46         VAR  C0240FIN;
+47         FORMAT C0240FIN COMMA21.2;
+48
+49         /*X - AXIS PIVOTAL COLUMN*/
+50         ID INT17;
+51
+52         /* Remove the '.' to ''*/
+53         OPTIONS MISSING='';
+54
+55         RUN;
+NOTE: The data set WORK.S0801_D2O_IMT_OLDRULES_PIVOT has 8 observations and 5 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+56
+57         PROC DATASETS LIBRARY=WORK NOLIST ;
+58         DELETE S0801_D2o_IMT_OLDRULES_SUM;
+59         RUN;
+60
+61         TITLE UNDERLIN=3 "Pivot Data for Derivatives";
+62         PROC PRINT DATA=S0801_D2o_IMT_OLDRULES_PIVOT;
+NOTE: Deleting WORK.S0801_D2O_IMT_OLDRULES_SUM (memtype=DATA).
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+63         RUN;
+
+NOTE: There were 8 observations read from the data set WORK.S0801_D2O_IMT_OLDRULES_PIVOT.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
